@@ -174,23 +174,7 @@ public class CardDragHandler : MonoBehaviour,
 
             if (thisCardData.cardType == 0)
             {
-                CardModeState.Instance.curAction.actionId = 1;
-                CardModeState.Instance.curAction.defense =
-                    Mathf.Max(0, thisCardData.defense + apData.tempDef + apData.permDef);
-                CardModeState.Instance.curAction.rumblePoint =
-                    thisCardData.rumblePoint + apData.tempRum;
-                CardModeState.Instance.curAction.cardcode = thisCardData.code;
-                CardModeState.Instance.curAction.animations = thisCardData.animations;
-                CardModeState.Instance.curAction.actionClock =
-                    Mathf.Max(apData.CastingMinumum,
-                        thisCardData.actionClock + apData.permCast + apData.tempCast);
-                CardModeState.Instance.curAction.cardname = thisCardData.name;
-                CardModeState.Instance.curAction.zoneIndex = thisCardData.zoneIndex;
-                CardModeState.Instance.curAction.seqType = thisCardData.seqType;
-                CardModeState.Instance.curAction.effects
-                    .AddRange(CSVLoader.Instance.GetCardEffectsByCode(thisCardData.code));
-                CardModeState.Instance.curAction.damage =
-                    Mathf.Max(0, thisCardData.damage + apData.tempDam + apData.permDam);
+                BattleCardAdapter.Apply(CardModeState.Instance.curAction, thisCardData, apData);
 
                 RemoveUsedFromHands(thisCardData.code);
                 apData.trash.Add(thisCardData.code);

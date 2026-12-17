@@ -1,4 +1,5 @@
-﻿using System;
+﻿using WildGunmans.CardBattle;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -205,7 +206,7 @@ public class BattleManager : MonoBehaviour
     {
         //광폭화, 같은거 여기 집어넣기... . . . .. . . . .. 
 
-        yield return SimpleTypewriterUI.Instance.TypeAndCloseRoutine("어둠 속에서 코가면이 모습을 드러냈다");
+        yield return SimpleTypewriterUI.Instance.TypeAndCloseRoutine("세마리의 괴조에게 둘러 쌓여 버렸다!");
 
         yield return DrawKnowledgePhaseRoutine(3);
 
@@ -691,15 +692,13 @@ public class BattleManager : MonoBehaviour
 
     // ====== 큐 처리 ======
 
-    private void SortActionQueue()
-    {
-        _actionQueue.Sort((a, b) =>
-        {
-            int costCmp = a.remainingCost.CompareTo(b.remainingCost);
-            if (costCmp != 0) return costCmp;
-            return a.action.nthaction.CompareTo(b.action.nthaction);
-        });
-    }
+    private static readonly ActionTimeline<QueuedAction> Timeline =
+        new ActionTimeline<QueuedAction>(
+            entry => entry.remainingCost,
+            entry => entry.action.nthaction,
+            (entry, next) => { entry.remainingCost = next; return entry; });
+
+    private void SortActionQueue() => Timeline.Sort(_actionQueue);
 
     /// <summary>
     /// 한 틱 동안 큐를 처리하는 코루틴.
@@ -723,13 +722,14 @@ public class BattleManager : MonoBehaviour
             .Where(q => q.remainingCost == 0 && !q.action.isDot)
             .ToList();
 
-        if (ready.Count == 0)
+        var readyMode = BattleRules.Classify(ready.Count);
+        if (readyMode == ReadyMode.Wait)
         {
             // 이번 틱에서 발동할 액션 없음 → 다음 루프에서 다시 시간 흐르게
             yield break;
         }
 
-        if (ready.Count >= 2)
+        if (readyMode == ReadyMode.Showdown)
         {
             // 쇼다운 – 여기선 가장 먼저 온 두 개만 처리한다고 가정 (PVE 기준)
             var q1 = ready[0];
@@ -752,22 +752,7 @@ public class BattleManager : MonoBehaviour
         yield break;
     }
 
-    private void TimeGoesOn()
-    {
-        if (_actionQueue.Count == 0)
-            return;
-
-        int minCost = _actionQueue.Min(q => q.remainingCost);
-        if (minCost <= 0)
-            return;
-
-        for (int i = 0; i < _actionQueue.Count; i++)
-        {
-            var q = _actionQueue[i];
-            q.remainingCost -= minCost;
-            _actionQueue[i] = q;
-        }
-    }
+    private void TimeGoesOn() => Timeline.AdvanceToMinimum(_actionQueue);
 
     private IEnumerator ProcessDotActions()
     {

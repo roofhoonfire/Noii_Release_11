@@ -140,20 +140,7 @@ public class EffectActivator : MonoBehaviour
         var apData = BattleManager.Instance.apData;
 
         ActionData chantedAction = new ActionData();
-        chantedAction.actionId = 1;
-        chantedAction.defense = Mathf.Max(0, thisCardData.defense + apData.tempDef + apData.permDef);
-        chantedAction.rumblePoint = thisCardData.rumblePoint + apData.tempRum;
-        chantedAction.cardcode = thisCardData.code;
-        chantedAction.animations = thisCardData.animations;
-        chantedAction.actionClock = Mathf.Max(apData.CastingMinumum, thisCardData.actionClock + apData.permCast + apData.tempCast);
-        chantedAction.cardname = thisCardData.name;
-        chantedAction.zoneIndex = thisCardData.zoneIndex;
-        chantedAction.seqType = thisCardData.seqType;
-
-        // effects 리스트가 null일 가능성 있으면 여기서 new 해줘야 함 (네 ActionData 구현에 따라)
-        chantedAction.effects.AddRange(CSVLoader.Instance.GetCardEffectsByCode(thisCardData.code));
-
-        chantedAction.damage = Mathf.Max(0, thisCardData.damage + apData.tempDam + apData.permDam);
+        BattleCardAdapter.Apply(chantedAction, thisCardData, apData);
 
         BattleManager.Instance.SubmitPlayerAction_NotRegular(chantedAction, chantedAction.actionClock);
 

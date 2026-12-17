@@ -57,7 +57,7 @@ public class CSVLoader : MonoBehaviour //이자식은 카드의 메타데이터 //나중에 이�
         //    BoundLoader.LoadBoundsFromCSV(Resources.Load<TextAsset>("Bound"));
 
         runtimeBoundSO = BoundMetaDatabase.LoadMetaFromCSV();
-        runtimeBoundEffectSO = BoundEffectDatabase.LoadEffectFromCSV();
+       runtimeBoundEffectSO = BoundEffectDatabase.LoadEffectFromCSV();
         runtimeJujuSO = JujuMetaDatabase.LoadMetaFromCSV();
         runtimeJujuEffectSO = JujuEffectDatabase.LoadEffectFromCSV();
 
